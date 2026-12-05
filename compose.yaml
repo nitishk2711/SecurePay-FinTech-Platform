@@ -17,24 +17,6 @@ services:
   # NOTE: MySQL container removed. MySQL-based services use the LOCAL MySQL
   # on the host via host.docker.internal:3306
 
-  postgres:
-    image: postgres:16
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5433:5432"   # host access only (avoids clashing with a local Postgres)
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-      - ./postgres-init:/docker-entrypoint-initdb.d
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 10s
-
   mongo:
     image: mongo:7
     restart: unless-stopped
@@ -164,13 +146,11 @@ services:
         condition: service_started
       config-server:
         condition: service_started
-      postgres:
-        condition: service_healthy
       kafka:
         condition: service_healthy
     environment:
       <<: *service-env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/payment_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -218,13 +198,11 @@ services:
         condition: service_started
       config-server:
         condition: service_started
-      postgres:
-        condition: service_healthy
       kafka:
         condition: service_healthy
     environment:
       <<: *service-env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ledger_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/ledger_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -239,15 +217,13 @@ services:
         condition: service_started
       config-server:
         condition: service_started
-      postgres:
-        condition: service_healthy
       mongo:
         condition: service_healthy
       kafka:
         condition: service_healthy
     environment:
       <<: *service-env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/transaction_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/transaction_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/transaction_metadata
@@ -264,13 +240,11 @@ services:
         condition: service_started
       config-server:
         condition: service_started
-      postgres:
-        condition: service_healthy
       kafka:
         condition: service_healthy
     environment:
       <<: *service-env
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/settlement_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://host.docker.internal:5432/settlement_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
@@ -336,6 +310,5 @@ services:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
 
 volumes:
-  postgres-data:
   mongo-data:
   kafka-data:
