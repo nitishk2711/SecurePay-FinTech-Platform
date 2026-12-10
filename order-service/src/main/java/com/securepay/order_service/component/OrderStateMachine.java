@@ -10,55 +10,28 @@ import java.util.Set;
 @Component
 public class OrderStateMachine {
 
-    private static final Map<OrderStatus, Set<OrderStatus>>
-        TRANSITIONS = Map.of(
-            OrderStatus.CREATED,
-                Set.of(
-                    OrderStatus.PENDING,
-                    OrderStatus.CANCELLED,
-                    OrderStatus.EXPIRED
-                ),
-            OrderStatus.PENDING,
-                Set.of(
-                    OrderStatus.PROCESSING,
-                    OrderStatus.CANCELLED,
-                    OrderStatus.EXPIRED,
-                    OrderStatus.FAILED
-                ),
-            OrderStatus.PROCESSING,
-                Set.of(
-                    OrderStatus.PAID,
-                    OrderStatus.FAILED
-                ),
-            OrderStatus.PAID,
-                Set.of(OrderStatus.REFUND_PENDING),
-            OrderStatus.REFUND_PENDING,
-                Set.of(
-                    OrderStatus.PAID,
-                    OrderStatus.PARTIALLY_REFUNDED,
-                    OrderStatus.REFUNDED
-                ),
-            OrderStatus.PARTIALLY_REFUNDED,
-                Set.of(OrderStatus.REFUND_PENDING,
-                        OrderStatus.REFUNDED),
-            OrderStatus.FAILED, Set.of(),
-            OrderStatus.CANCELLED, Set.of(),
-            OrderStatus.EXPIRED, Set.of(),
-            OrderStatus.REFUNDED, Set.of()
-        );
+    private static final Map<OrderStatus, Set<OrderStatus>> TRANSITIONS = Map.of(
+            OrderStatus.CREATED, Set.of(OrderStatus.PENDING, OrderStatus.CANCELLED, OrderStatus.EXPIRED),
 
-    public void validate(
-            OrderStatus current,
-            OrderStatus next) {
+            OrderStatus.PENDING, Set.of(OrderStatus.PROCESSING, OrderStatus.CANCELLED, OrderStatus.EXPIRED, OrderStatus.FAILED),
+            OrderStatus.PROCESSING, Set.of(OrderStatus.PAID, OrderStatus.FAILED),
+            OrderStatus.PAID, Set.of(OrderStatus.REFUND_PENDING),
+            OrderStatus.REFUND_PENDING, Set.of(OrderStatus.PAID, OrderStatus.PARTIALLY_REFUNDED, OrderStatus.REFUNDED),
+            OrderStatus.PARTIALLY_REFUNDED, Set.of(OrderStatus.REFUND_PENDING, OrderStatus.REFUNDED),
+            OrderStatus.FAILED, Set.of(), OrderStatus.CANCELLED, Set.of(), OrderStatus.EXPIRED, Set.of(), OrderStatus.REFUNDED, Set.of());
 
-        if (!TRANSITIONS
-                .getOrDefault(current, Set.of())
-                .contains(next)) {
+    public void validate(OrderStatus current, OrderStatus next) {
 
-            throw new InvalidOrderStateException(
-                "Cannot change order status from "
-                    + current + " to " + next
-            );
+        if (current == null || next == null) {
+            throw new InvalidOrderStateException("Current and next order status are required");
+        }
+
+        if (current == next) {
+            throw new InvalidOrderStateException("Order is already in status: " + current);
+        }
+
+        if (!TRANSITIONS.getOrDefault(current, Set.of()).contains(next)) {
+            throw new InvalidOrderStateException("Cannot change order status from " + current + " to " + next);
         }
     }
 }

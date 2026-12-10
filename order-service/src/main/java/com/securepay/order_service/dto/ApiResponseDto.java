@@ -8,8 +8,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ApiResponseDto<T> {
-    private int success;
+
+    private int statusCode;
     private String message;
     private T data;
-
 }

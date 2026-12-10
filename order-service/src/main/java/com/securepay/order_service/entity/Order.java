@@ -1,7 +1,19 @@
 package com.securepay.order_service.entity;
 
 import com.securepay.order_service.enums.OrderStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,18 +22,23 @@ import java.time.Instant;
 
 @Entity
 @Table(
-    name = "orders",
-    uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_order_order_id",
-            columnNames = "order_id"
-        )
-    },
-    indexes = {
-        @Index(name = "idx_order_merchant", columnList = "merchant_id"),
-        @Index(name = "idx_order_customer", columnList = "customer_id"),
-        @Index(name = "idx_order_created_at", columnList = "created_at")
-    }
+        name = "orders",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_order_order_id",
+                        columnNames = "order_id"
+                ),
+                @UniqueConstraint(
+                        name = "uk_order_merchant_idempotency",
+                        columnNames = {"merchant_id", "idempotency_key"}
+                )
+        },
+        indexes = {
+                @Index(name = "idx_order_merchant", columnList = "merchant_id"),
+                @Index(name = "idx_order_customer", columnList = "customer_id"),
+                @Index(name = "idx_order_created_at", columnList = "created_at"),
+                @Index(name = "idx_order_status_expiry", columnList = "status, expires_at")
+        }
 )
 @Getter
 @Setter
@@ -30,6 +47,9 @@ public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Version
+    private Long version;
 
     @Column(name = "order_id", nullable = false, updatable = false)
     private String orderId;
@@ -59,7 +79,7 @@ public class Order {
     @Column(name = "idempotency_key", length = 128)
     private String idempotencyKey;
 
-    @Column(name = "failure_code")
+    @Column(name = "failure_code", length = 100)
     private String failureCode;
 
     @Column(name = "failure_message", length = 500)
