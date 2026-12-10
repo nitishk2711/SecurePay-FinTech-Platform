@@ -1,0 +1,14 @@
+package com.securepay.merchant_service.enums;
+
+public enum KycDocumentType {
+    PAN_CARD,
+    GST_CERTIFICATE,
+    CERTIFICATE_OF_INCORPORATION,
+    PARTNERSHIP_DEED,
+    LLP_AGREEMENT,
+    BUSINESS_ADDRESS_PROOF,
+    BANK_ACCOUNT_PROOF,
+    AUTHORIZED_SIGNATORY_ID,
+    BENEFICIAL_OWNER_ID,
+    OTHER
+}

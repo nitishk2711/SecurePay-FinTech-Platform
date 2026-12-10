@@ -5,6 +5,7 @@ import com.securepay.merchant_service.entity.ApiKey;
 import com.securepay.merchant_service.entity.Merchant;
 import com.securepay.merchant_service.enums.ApiKeyStatus;
 import com.securepay.merchant_service.enums.Environment;
+import com.securepay.merchant_service.enums.KycStatus;
 import com.securepay.merchant_service.enums.MerchantStatus;
 import com.securepay.merchant_service.exception.MerchantAlreadyExistsException;
 import com.securepay.merchant_service.exception.MerchantNotFoundException;
@@ -60,8 +61,9 @@ public class MerchantServiceImpl implements MerchantService {
 
         // Demo configuration only.
         // Production onboarding should normally begin as PENDING.
-        merchant.setStatus(MerchantStatus.ACTIVE);
-
+//        merchant.setStatus(MerchantStatus.ACTIVE);
+        merchant.setStatus(MerchantStatus.PENDING);
+        merchant.setKycStatus(KycStatus.NOT_SUBMITTED);
         merchantRepository.saveAndFlush(merchant);
 
         String apiKeyValue = generator.generateApiKey();

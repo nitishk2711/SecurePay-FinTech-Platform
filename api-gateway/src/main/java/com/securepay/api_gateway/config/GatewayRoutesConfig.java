@@ -25,8 +25,17 @@ public class GatewayRoutesConfig {
                 // MERCHANT SERVICE API
                 // =====================================================
                 .route("merchant-service", r ->
-                        r.path("/api/merchant/**")
+                        r.path("/secure-pay-merchant-service/**")
+                                .filters(f -> f.stripPrefix(1))
                                 .uri("lb://SECURE-PAY-MERCHANT-SERVICE"))
+
+                // =====================================================
+                // MERCHANT KYC API
+                // =====================================================
+                .route("merchant-kyc-service", r ->
+                        r.path("/api/merchant-kyc/**")
+                                .uri("lb://SECURE-PAY-MERCHANT-SERVICE"))
+
 
                 // =====================================================
                 // PAYMENT SERVICE API

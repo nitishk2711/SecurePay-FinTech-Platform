@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
-
+import com.securepay.merchant_service.enums.KycStatus;
 @Entity
 @Table(
     name = "merchants",
@@ -18,6 +18,10 @@ import java.time.Instant;
 @Getter
 @Setter
 public class Merchant {
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "kyc_status", nullable = false)
+    private KycStatus kycStatus = KycStatus.NOT_SUBMITTED;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

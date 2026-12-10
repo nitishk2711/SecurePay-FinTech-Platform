@@ -27,7 +27,13 @@ public class MerchantController {
             MerchantResponse response = merchantService.onboard(request);
             return ResponseEntity.ok(new ApiResponseDto<>(HttpStatus.CREATED.value(), "Merchant onboarded successfully", response));
         } catch (Exception e) {
-            return ResponseEntity.ok(new ApiResponseDto<>(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to onboard merchant", null));
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(new ApiResponseDto<>(
+                            HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                            "Failed to onboard merchant: " + e.getMessage(),
+                            null
+                    ));
         }
     }
 
@@ -37,6 +43,7 @@ public class MerchantController {
             MerchantResponse response = merchantService.getMerchant(merchantId);
             return ResponseEntity.ok(new ApiResponseDto<>(HttpStatus.OK.value(), "Success", response));
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseEntity.ok(new ApiResponseDto<>(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Failed to retrieve merchant", null));
         }
     }
